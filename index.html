@@ -1,1075 +1,523 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>设备管理系统</title>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <style>
-        :root {
-            --primary-color: #2563eb;
-            --secondary-color: #64748b;
-            --success-color: #059669;
-            --danger-color: #dc2626;
-            --warning-color: #d97706;
-            --info-color: #0891b2;
-            --light-color: #f8fafc;
-            --dark-color: #1e293b;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-        }
-
-        .main-container {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
-            margin: 20px;
-            padding: 30px;
-        }
-
-        .header-section {
-            background: linear-gradient(135deg, var(--primary-color), #3b82f6);
-            color: white;
-            padding: 25px;
-            border-radius: 15px;
-            margin-bottom: 30px;
-            box-shadow: 0 10px 30px rgba(37, 99, 235, 0.3);
-        }
-
-        .header-section h1 {
-            margin: 0;
-            font-weight: 700;
-            font-size: 2.5rem;
-        }
-
-        .search-section {
-            background: white;
-            padding: 25px;
-            border-radius: 15px;
-            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
-            margin-bottom: 30px;
-        }
-
-        .btn-modern {
-            border-radius: 10px;
-            padding: 12px 25px;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            border: none;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .btn-modern:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
-        }
-
-        .btn-primary-modern {
-            background: linear-gradient(135deg, var(--primary-color), #3b82f6);
-            color: white;
-        }
-
-        .btn-success-modern {
-            background: linear-gradient(135deg, var(--success-color), #10b981);
-            color: white;
-        }
-
-        .btn-danger-modern {
-            background: linear-gradient(135deg, var(--danger-color), #ef4444);
-            color: white;
-        }
-
-        .btn-warning-modern {
-            background: linear-gradient(135deg, var(--warning-color), #f59e0b);
-            color: white;
-        }
-
-        .equipment-card {
-            background: white;
-            border-radius: 15px;
-            padding: 25px;
-            margin-bottom: 20px;
-            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
-            transition: all 0.3s ease;
-            border-left: 5px solid var(--primary-color);
-        }
-
-        .equipment-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
-        }
-
-        .equipment-table {
-            background: white;
-            border-radius: 15px;
-            overflow: hidden;
-            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
-        }
-
-        .table th {
-            background: linear-gradient(135deg, var(--primary-color), #3b82f6);
-            color: white;
-            border: none;
-            padding: 15px;
-            font-weight: 600;
-        }
-
-        .table td {
-            padding: 15px;
-            border-bottom: 1px solid #e2e8f0;
-            vertical-align: middle;
-        }
-
-        .table tbody tr:hover {
-            background-color: #f8fafc;
-        }
-
-        .modal-content {
-            border-radius: 15px;
-            border: none;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
-        }
-
-        .modal-header {
-            background: linear-gradient(135deg, var(--primary-color), #3b82f6);
-            color: white;
-            border-radius: 15px 15px 0 0;
-            border: none;
-        }
-
-        .form-control {
-            border-radius: 10px;
-            border: 2px solid #e2e8f0;
-            padding: 12px 15px;
-            transition: all 0.3s ease;
-        }
-
-        .form-control:focus {
-            border-color: var(--primary-color);
-            box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.25);
-        }
-
-        .stats-cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-            margin-bottom: 30px;
-        }
-
-        .stat-card {
-            background: white;
-            padding: 25px;
-            border-radius: 15px;
-            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
-            text-align: center;
-            transition: all 0.3s ease;
-        }
-
-        .stat-card:hover {
-            transform: translateY(-3px);
-        }
-
-        .stat-icon {
-            font-size: 3rem;
-            margin-bottom: 15px;
-            opacity: 0.8;
-        }
-
-        .stat-number {
-            font-size: 2.5rem;
-            font-weight: 700;
-            margin: 10px 0;
-        }
-
-        .loading-spinner {
-            display: none;
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            z-index: 9999;
-        }
-
-        .fade-in {
-            animation: fadeIn 0.5s ease-in;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .action-buttons {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-        }
-
-        .action-buttons .btn {
-            padding: 8px 15px;
-            border-radius: 8px;
-            font-size: 0.9rem;
-        }
-        .btn-info-modern {
-        background: linear-gradient(135deg, var(--info-color), #06b6d4);
-        color: white;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wanhui-Qiao/Home</title>
+  <style>
+    :root {
+      --bg: #f7f7f8;
+      --card: #ffffff;
+      --text: #222;
+      --muted: #666;
+      --line: #e7e7eb;
+      --primary: #6c63ff;
+      --primary-light: #f2f1ff;
+      --accent: #ff6b57;
+      --shadow: 0 8px 24px rgba(0,0,0,0.06);
+      --radius: 18px;
+      --nav-h: 70px;
+      --left-w: 280px;
+      --content-w: 760px;
+      --timeline-w: 150px;
     }
-    </style>
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      height: var(--nav-h);
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      font-size: 22px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .nav {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav a {
+      font-size: 15px;
+      color: #333;
+      position: relative;
+      padding: 6px 0;
+    }
+
+    .nav a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -2px;
+      width: 0;
+      height: 2px;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+
+    .nav a:hover::after,
+    .nav a.active::after {
+      width: 100%;
+    }
+
+    .page {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+      display: grid;
+      grid-template-columns: var(--left-w) minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: calc(var(--nav-h) + 20px);
+      align-self: start;
+    }
+
+    .profile-card {
+      background: transparent;
+      padding: 12px 8px;
+    }
+
+    .avatar {
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      object-fit: contain;
+      display: block;
+      margin-bottom: 18px;
+      border: 1px solid #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .name {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 0 0 8px;
+    }
+
+    .tagline {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .meta {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #444;
+      font-size: 14px;
+    }
+
+    .meta-item span:first-child {
+      width: 18px;
+      text-align: center;
+      opacity: 0.9;
+    }
+
+    .main {
+      display: grid;
+      grid-template-columns: minmax(0, var(--content-w)) var(--timeline-w);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .content {
+      min-width: 0;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 24px;
+      font-weight: 800;
+      margin: 10px 0 20px;
+    }
+
+    .section-title::before {
+      content: "";
+      width: 5px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--primary);
+      display: inline-block;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 26px 28px;
+      margin-bottom: 18px;
+    }
+
+    .about p {
+      margin: 0 0 16px;
+      font-size: 16px;
+      line-height: 1.95;
+      color: #333;
+    }
+
+    .about strong {
+      color: var(--primary);
+    }
+
+    .quote {
+      margin-top: 14px;
+      background: #f8f8ff;
+      border-left: 4px solid #dad8ff;
+      padding: 18px 20px;
+      border-radius: 12px;
+      color: #666;
+      font-style: italic;
+    }
+
+    .year-card {
+      position: relative;
+      padding-top: 18px;
+    }
+
+    .year {
+      font-size: 34px;
+      font-weight: 900;
+      color: var(--primary);
+      margin: 0 0 12px;
+    }
+
+    .timeline-list {
+      margin: 0;
+      padding-left: 22px;
+    }
+
+    .timeline-list li {
+      margin: 12px 0;
+      line-height: 1.9;
+      font-size: 16px;
+      color: #333;
+    }
+
+    .timeline-list .highlight {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      color: #fff;
+      background: var(--accent);
+      border-radius: 999px;
+      padding: 2px 10px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+
+    .right-anchor {
+      position: sticky;
+      top: calc(var(--nav-h) + 20px);
+      align-self: start;
+    }
+
+    .anchor-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .anchor-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 12px;
+    }
+
+    .anchor-list {
+      display: grid;
+      gap: 6px;
+    }
+
+    .anchor-list a {
+      display: block;
+      padding: 8px 10px;
+      border-radius: 10px;
+      color: #555;
+      font-size: 15px;
+      transition: all 0.2s ease;
+    }
+
+    .anchor-list a:hover,
+    .anchor-list a.current {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .contact-list {
+      display: grid;
+      gap: 14px;
+      font-size: 17px;
+      line-height: 1.8;
+    }
+
+    .contact-item strong {
+      color: var(--primary);
+      margin-right: 8px;
+    }
+
+    footer {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+      color: #8a8a8a;
+      font-size: 14px;
+    }
+
+    @media (max-width: 1080px) {
+      .page {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+      }
+
+      .main {
+        grid-template-columns: 1fr;
+      }
+
+      .right-anchor {
+        display: none;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .topbar {
+        height: auto;
+      }
+
+      .topbar-inner {
+        padding: 14px 16px;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .nav {
+        gap: 16px;
+      }
+
+      .page {
+        padding: 20px 16px 40px;
+      }
+
+      .card {
+        padding: 20px;
+      }
+
+      .name {
+        font-size: 24px;
+      }
+
+      .year {
+        font-size: 30px;
+      }
+    }
+  </style>
 </head>
 <body>
-    <div class="container-fluid">
-        <div class="main-container">
-            <!-- 头部区域 -->
-            <div class="header-section">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <h1><i class="fas fa-cogs me-3"></i>设备管理系统</h1>
-                        <p class="mb-0 mt-2 opacity-75">专业的实验室设备管理解决方案</p>
-                    </div>
-                    <div>
-                        <button class="btn btn-success-modern btn-modern me-2" onclick="exportExcel()">
-                            <i class="fas fa-file-excel me-2"></i>导出Excel
-                        </button>
-                        <button class="btn btn-primary-modern btn-modern" data-bs-toggle="modal" data-bs-target="#addEquipmentModal">
-                            <i class="fas fa-plus me-2"></i>添加设备
-                        </button>
-                        <button class="btn btn-info-modern btn-modern me-2" onclick="generateAIReport()">
-                        <i class="fas fa-robot me-2"></i>大模型分析
-                        </button>
-                    </div>
-                </div>
-            </div>
 
-            <!-- 统计卡片 -->
-            <div class="stats-cards">
-                <div class="stat-card">
-                    <div class="stat-icon text-primary">
-                        <i class="fas fa-desktop"></i>
-                    </div>
-                    <div class="stat-number text-primary" id="totalEquipment">0</div>
-                    <div class="text-muted">设备总数</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon text-success">
-                        <i class="fas fa-check-circle"></i>
-                    </div>
-                    <div class="stat-number text-success" id="activeEquipment">0</div>
-                    <div class="text-muted">正常设备</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon text-warning">
-                        <i class="fas fa-tools"></i>
-                    </div>
-                    <div class="stat-number text-warning" id="maintenanceEquipment">0</div>
-                    <div class="text-muted">维修中</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon text-info">
-                        <i class="fas fa-dollar-sign"></i>
-                    </div>
-                    <div class="stat-number text-info" id="totalValue">¥0</div>
-                    <div class="text-muted">设备总值</div>
-                </div>
-            </div>
+  <main class="page" id="home">
+    <aside class="sidebar">
+      <div class="profile-card">
+        <img class="avatar" src="images/1.jpg" />
+        <h1 class="name">Wanhui-Qiao</h1>
+        <p class="tagline">Or just call me Joe</p>
 
-            <!-- 搜索区域 -->
-            <div class="search-section">
-                <div class="row align-items-center">
-                    <div class="col-md-8">
-                        <div class="input-group">
-                            <span class="input-group-text bg-primary text-white">
-                                <i class="fas fa-search"></i>
-                            </span>
-                            <input type="text" class="form-control" id="searchInput" placeholder="搜索设备名称、型号或厂家...">
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <select class="form-select" id="typeFilter">
-                            <option value="">所有类型</option>
-                            <option value="教学">教学</option>
-                            <option value="科研">科研</option>
-                            <option value="办公">办公</option>
-                            <option value="综合">综合</option>
-                            <option value="其他">其他</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 设备列表 -->
-            <div class="equipment-table">
-                <table class="table table-hover mb-0">
-                    <thead>
-                        <tr>
-                            <th>设备名称</th>
-                            <th>设备编号</th>
-                            <th>类型</th>
-                            <th>生产厂家</th>
-                            <th>单价</th>
-                            <th>购买日期</th>
-                            <th>管理负责人</th>
-                            <th>操作</th>
-                        </tr>
-                    </thead>
-                    <tbody id="equipmentTableBody">
-                        <!-- 设备数据将通过JavaScript填充 -->
-                    </tbody>
-                </table>
-            </div>
+        <div class="meta">
+          <div class="meta-item"><span>📍</span><span>Xuzhou , China</span></div>
+          <div class="meta-item"><span>🏫</span><span>Nanjing Tech University（China）</span></div>
+          <div class="meta-item"><span>✉️</span>qwh09082025@163.com<span></span></div>
+          <div class="meta-item"><span>🐙</span><a href="#">GitHub</a></div>
+          <div class="meta-item"><span>📝</span><a href="#">CSDN / Blog</a></div>
         </div>
-    </div>
+      </div>
+    </aside>
 
-    <!-- 添加设备模态框 -->
-    <div class="modal fade" id="addEquipmentModal" tabindex="-1">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">
-                        <i class="fas fa-plus me-2"></i>添加新设备
-                    </h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <form id="addEquipmentForm">
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">设备名称 *</label>
-                                <input type="text" class="form-control" name="name" required>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">设备编号 *</label>
-                                <input type="text" class="form-control" name="serial_number" required>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">设备类型 *</label>
-                                <select class="form-select" name="type" required>
-                                    <option value="">请选择类型</option>
-                                    <option value="教学">教学</option>
-                                    <option value="科研">科研</option>
-                                    <option value="办公">办公</option>
-                                    <option value="综合">综合</option>
-                                    <option value="其他">其他</option>
-                                </select>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">生产厂家 *</label>
-                                <input type="text" class="form-control" name="manufacturer" required>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">生产国家/地区</label>
-                                <input type="text" class="form-control" name="country">
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">单价 (元)</label>
-                                <input type="number" class="form-control" name="price" step="0.01">
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">购买日期</label>
-                                <input type="date" class="form-control" name="purchase_date">
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">所属实验室</label>
-                                <input type="text" class="form-control" name="laboratory">
-                            </div>
-                            <div class="col-md-12 mb-3">
-                                <label class="form-label">用途</label>
-                                <textarea class="form-control" name="purpose" rows="3"></textarea>
-                            </div>
-                            <div class="col-md-12 mb-3">
-                                <label class="form-label">管理负责人 *</label>
-                                <input type="text" class="form-control" name="manager" required>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
-                    <button type="button" class="btn btn-primary-modern btn-modern" onclick="saveEquipment()">
-                        <i class="fas fa-save me-2"></i>保存设备
-                    </button>
-                </div>
+    <section class="main">
+      <div class="content">
+        <section id="about">
+          <h2 class="section-title">About Me</h2>
+          <div class="card about">
+              <p>📘 <strong> B.Eng. in Artificial Intelligence</strong> — Nanjing Tech University, China <span style="color: red;">(In progress) </span></p>
+
+              <p>I am dedicated to combining <strong>academic research with practical applications </strong> to produce work that is truly valuable.</p>
+
+            <p>I am passionate about participating in research, competitions, and engineering projects, and I enjoy engaging in ongoing dialogue with professors, classmates, and peers. This page showcases my experiences, achievements, projects, and personal growth.</p>
+
+            <div class="quote">“Muscles grow through tears， strength is built through discomfort.”</div>
+          </div>
+        </section>
+
+        <section id="resume">
+          <h2 class="section-title">Recent Highlights</h2>
+
+          <article class="card year-card" id="y2026">
+            <h3 class="year">2026</h3>
+            <ul class="timeline-list">
+              <li>May. 2026：Awarded <span class="highlight">First-Class Comprehensive Scholarship</span> by Nanjing Tech University.</li>
+              <li>March. 2026：Accept <span class="highlight">Paper: 《Dual-Stream Feature Decoupling and Temporal Variational Bayesian Infer-ence for Ship Re-Identification with Incomplete Data》</span></li>
+            </ul>
+          </article>
+
+          <article class="card year-card" id="y2025">
+            <h3 class="year">2025</h3>
+            <ul class="timeline-list">
+                <h3 class="type">Scholarship</h3>
+              <li>December. 2025：Awarded <span class="highlight">Principal's Scholarship</span>(Awarded to only 25 students university-wide)</li>
+              <li>December. 2025：Awarded <span class="highlight">“Puxin Elite” Scholarship</span></li>
+              <li>November. 2025：Awarded <span class="highlight">First-Class Comprehensive Scholarship</span> by Nanjing Tech University.</li>
+              <li>April. 2025：Awarded <span class="highlight">First-Class Comprehensive Scholarship</span> by Nanjing Tech University.</li>
+                <h3 class="type">Research Competition</h3>
+              <li>October. 2025：2025 China Robot Competition and RoboCup China Championship (China Robot Competition Division) – Innovation and Creativity Competition – “AI+: Creating the Future” (National Finals) <span class="highlight">Third Prize</span>。</li>
+              <li>August. 2025：Awarded <span class="highlight">Second Prize</span>at the National Robotics and Artificial Intelligence Competition</li>
+              <li>December. 2025：Awarded <span class="highlight">Second Prize</span>at the Ruikang Robot Developer Competition</li>
+               <li>December. 2025：Awarded <span class="highlight">“H” Prize</span>at the Mathematical Contest in Modeling MCM/ICM</li>
+              <li>November. 2025：<span class="highlight">Fourth author on a granted invention patent</span>a method of detecting vessels in remote sensing images based on multi-teacher and feature distillation.</li>
+              <li>May. 2025：<span class="highlight">Patent (Pending) First Author:</span>A Ship Re-identification Method Based on Dual-Stream Feature Decoupling and Temporal Bayesian Inference</li>
+              <li>August. 2025：<span class="highlight">First author of a software copyright (already licensed): </span>Interactive Medical Image Segmentation System</li>
+              <li>August. 2025：<span class="highlight">First author of a software copyright (already licensed): </span>Zhipai Lingxi · Digital Twin System for Intelligent Card Games</li>
+              <li>January. 2025：<span class="highlight">First author of a software copyright (already licensed): </span>A Student Management System Built with Django</li>
+                <h3 class="type">College Experience</h3>
+              <li>December. 2025：<span class="highlight">School-level </span>Merit Student</li>
+              <li>December. 2025：<span class="highlight">School-Wide</span> Outstanding Class Officer</li>
+              <li>October. 2025：<span class="highlight">Outstanding Individual</span>  in Social Practice</li>
+              <li>May. 2025：<span class="highlight">Outstanding League Member</span></li>
+
+            </ul>
+          </article>
+
+          <article class="card year-card" id="y2024">
+            <h3 class="year">2024</h3>
+            <ul class="timeline-list">
+                <h3 class="type">Scholarship</h3>
+              <li>November. 2024：Awarded <span class="highlight">First-Class Comprehensive Scholarship</span> by Nanjing Tech University.</li>
+              <li>April. 2024：Awarded <span class="highlight">Second-Class Comprehensive Scholarship</span> by Nanjing Tech University.</li>
+                 <h3 class="type">Research Competition</h3>
+              <li>October. 2024：Join<span class="highlight">Professor Zhang Xiaorui's </span> research team</li>
+                <h3 class="type">College Experience</h3>
+              <li>November. 2024：Selected for<span class="highlight">r the "Thousands Schools, Thousand Projects" National Online Exhibition</span></li>
+              <li>December. 2024：<span class="highlight">School-level </span>Merit Student</li>
+            </ul>
+          </article>
+
+          <article class="card year-card" id="y2023">
+            <h3 class="year">2023</h3>
+            <ul class="timeline-list">
+              <li>September. 2023：Enrolled at the School of Computer and Information Engineering (School of Artificial Intelligence) at Nanjing University of Technology</li>
+            </ul>
+          </article>
+
+
+        </section>
+
+        <section id="contact">
+          <h2 class="section-title">Contact</h2>
+          <div class="card">
+            <div class="contact-list">
+              <div class="contact-item"><strong>🏫 School：</strong>School of Computer and Information Engineering (School of Artificial Intelligence)
+</div>
+              <div class="contact-item"><strong>📍 Address：</strong>No. 30 Puzhu South Road, Jiangpu Campus, Nanjing University of Technology</div>
+              <div class="contact-item"><strong> ✉  Email：</strong>qwh09082025@163.com</div>
             </div>
+          </div>
+        </section>
+
+
+      </div>
+
+      <aside class="right-anchor">
+        <div class="anchor-card">
+          <div class="anchor-title">Traces of Time</div>
+          <div class="anchor-list">
+            <a href="#y2026" class="current">→ 2026</a>
+            <a href="#y2025">→ 2025</a>
+            <a href="#y2024">→ 2024</a>
+            <a href="#y2023">→ 2023</a>
+          </div>
         </div>
-    </div>
+      </aside>
+    </section>
+  </main>
 
-    <!-- 编辑设备模态框 -->
-    <div class="modal fade" id="editEquipmentModal" tabindex="-1">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">
-                        <i class="fas fa-edit me-2"></i>编辑设备信息
-                    </h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <form id="editEquipmentForm">
-                        <input type="hidden" name="id">
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">设备名称 *</label>
-                                <input type="text" class="form-control" name="name" required>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">设备编号 *</label>
-                                <input type="text" class="form-control" name="serial_number" required>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">设备类型 *</label>
-                                <select class="form-select" name="type" required>
-                                    <option value="">请选择类型</option>
-                                    <option value="教学">教学</option>
-                                    <option value="科研">科研</option>
-                                    <option value="办公">办公</option>
-                                    <option value="综合">综合</option>
-                                    <option value="其他">其他</option>
-                                </select>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">生产厂家 *</label>
-                                <input type="text" class="form-control" name="manufacturer" required>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">生产国家/地区</label>
-                                <input type="text" class="form-control" name="country">
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">单价 (元)</label>
-                                <input type="number" class="form-control" name="price" step="0.01">
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">购买日期</label>
-                                <input type="date" class="form-control" name="purchase_date">
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">所属实验室</label>
-                                <input type="text" class="form-control" name="laboratory">
-                            </div>
-                            <div class="col-md-12 mb-3">
-                                <label class="form-label">用途</label>
-                                <textarea class="form-control" name="purpose" rows="3"></textarea>
-                            </div>
-                            <div class="col-md-12 mb-3">
-                                <label class="form-label">管理负责人 *</label>
-                                <input type="text" class="form-control" name="manager" required>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
-                    <button type="button" class="btn btn-primary-modern btn-modern" onclick="updateEquipment()">
-                        <i class="fas fa-save me-2"></i>更新设备
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
+  <footer>
+    <div>© 2026 Wanhui-Qiao. Built for GitHub Pages.</div>
+  </footer>
 
-    <!-- 加载动画 -->
-    <div class="loading-spinner">
-        <div class="spinner-border text-primary" role="status">
-            <span class="visually-hidden">加载中...</span>
-        </div>
-    </div>
+  <script>
+    const sections = document.querySelectorAll('.year-card');
+    const navLinks = document.querySelectorAll('.anchor-list a');
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
-    <script>
-        let equipmentData = [];
-        let currentEditId = null;
-
-        // 页面加载完成后初始化
-        document.addEventListener('DOMContentLoaded', function() {
-            loadEquipmentData();
-            setupEventListeners();
-        });
-
-        // 设置事件监听器
-        function setupEventListeners() {
-            // 搜索功能
-            document.getElementById('searchInput').addEventListener('input', function() {
-                const keyword = this.value.trim();
-                if (keyword) {
-                    searchEquipment(keyword);
-                } else {
-                    loadEquipmentData();
-                }
-            });
-
-            // 类型筛选
-            document.getElementById('typeFilter').addEventListener('change', function() {
-                filterByType(this.value);
-            });
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          navLinks.forEach(link => link.classList.remove('current'));
+          const active = document.querySelector(`.anchor-list a[href="#${entry.target.id}"]`);
+          if (active) active.classList.add('current');
         }
-
-         // 加载设备数据
-        function loadEquipmentData() {
-            showLoading();
-            fetch('/search_equipment/')
-                .then(response => response.json())
-                .then(data => {
-                    equipmentData = data.equipment_list;
-                    renderEquipmentTable();
-                    updateStatistics();
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    showAlert('加载数据失败！', 'danger');
-                })
-                .finally(() => hideLoading());
-        }
-
-        // 渲染设备表格
-        function renderEquipmentTable() {
-            const tbody = document.getElementById('equipmentTableBody');
-            tbody.innerHTML = '';
-
-            equipmentData.forEach(equipment => {
-                const row = document.createElement('tr');
-                row.className = 'fade-in';
-
-                const statusClass = equipment.status === '正常' ? 'success' :
-                                  equipment.status === '维修中' ? 'warning' : 'secondary';
-
-                row.innerHTML = `
-                    <td>
-                        <div class="d-flex align-items-center">
-                            <div class="me-3">
-                                <i class="fas fa-desktop text-primary fa-lg"></i>
-                            </div>
-                            <div>
-                                <div class="fw-bold">${equipment.name}</div>
-                                <small class="text-muted">${equipment.laboratory || '未分配'}</small>
-                            </div>
-                        </div>
-                    </td>
-                    <td>
-                        <span class="badge bg-light text-dark">${equipment.serial_number}</span>
-                    </td>
-                    <td>
-                        <span class="badge bg-primary">${equipment.type}</span>
-                    </td>
-                    <td>
-                        <div>
-                            <div class="fw-bold">${equipment.manufacturer}</div>
-                            <small class="text-muted">${equipment.country || '未知'}</small>
-                        </div>
-                    </td>
-                    <td>
-                        <span class="text-success fw-bold">¥${formatNumber(equipment.price)}</span>
-                    </td>
-                    <td>${equipment.purchase_date || '未记录'}</td>
-                    <td>
-                        <div class="d-flex align-items-center">
-                            <i class="fas fa-user-circle text-secondary me-2"></i>
-                            ${equipment.manager}
-                        </div>
-                    </td>
-                    <td>
-                        <div class="action-buttons">
-                            <button class="btn btn-sm btn-outline-primary" onclick="viewEquipment(${equipment.id})" title="查看详情">
-                                <i class="fas fa-eye"></i>
-                            </button>
-                            <button class="btn btn-sm btn-outline-success" onclick="editEquipment(${equipment.id})" title="编辑">
-                                <i class="fas fa-edit"></i>
-                            </button>
-                            <button class="btn btn-sm btn-outline-danger" onclick="deleteEquipment(${equipment.id})" title="删除">
-                                <i class="fas fa-trash"></i>
-                            </button>
-                        </div>
-                    </td>
-                `;
-                tbody.appendChild(row);
-            });
-        }
-
-        // 更新统计数据
-       function updateStatistics() {
-    const total = equipmentData.length;
-    const active = total; // 假设所有都是正常的
-    const maintenance = 0;
-    const totalValue = equipmentData.reduce((sum, eq) => sum + (parseFloat(eq.price) || 0), 0);
-
-    document.getElementById('totalEquipment').textContent = total;
-    document.getElementById('activeEquipment').textContent = active;
-    document.getElementById('maintenanceEquipment').textContent = maintenance;
-    document.getElementById('totalValue').textContent = '¥' + formatNumber(totalValue);
-}
-
-        // 格式化数字
-        function formatNumber(num) {
-            return new Intl.NumberFormat('zh-CN').format(num);
-        }
-
-        // 搜索设备
-        function searchEquipment(keyword) {
-            showLoading();
-
-            // 模拟API调用延迟
-            setTimeout(() => {
-                const filteredData = equipmentData.filter(equipment =>
-                    equipment.name.toLowerCase().includes(keyword.toLowerCase()) ||
-                    equipment.manufacturer.toLowerCase().includes(keyword.toLowerCase()) ||
-                    equipment.serial_number.toLowerCase().includes(keyword.toLowerCase())
-                );
-
-                renderFilteredEquipment(filteredData);
-                hideLoading();
-            }, 300);
-        }
-
-        // 按类型筛选
-        function filterByType(type) {
-            if (!type) {
-                renderEquipmentTable();
-                return;
-            }
-
-            const filteredData = equipmentData.filter(equipment => equipment.type === type);
-            renderFilteredEquipment(filteredData);
-        }
-
-        // 渲染筛选后的设备
-        function renderFilteredEquipment(data) {
-            const tbody = document.getElementById('equipmentTableBody');
-            tbody.innerHTML = '';
-
-            if (data.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="8" class="text-center py-5">
-                            <i class="fas fa-search fa-3x text-muted mb-3"></i>
-                            <div class="text-muted">未找到匹配的设备</div>
-                        </td>
-                    </tr>
-                `;
-                return;
-            }
-
-            data.forEach(equipment => {
-                const row = document.createElement('tr');
-                row.className = 'fade-in';
-
-                row.innerHTML = `
-                    <td>
-                        <div class="d-flex align-items-center">
-                            <div class="me-3">
-                                <i class="fas fa-desktop text-primary fa-lg"></i>
-                            </div>
-                            <div>
-                                <div class="fw-bold">${equipment.name}</div>
-                                <small class="text-muted">${equipment.laboratory || '未分配'}</small>
-                            </div>
-                        </div>
-                    </td>
-                    <td>
-                        <span class="badge bg-light text-dark">${equipment.serial_number}</span>
-                    </td>
-                    <td>
-                        <span class="badge bg-primary">${equipment.type}</span>
-                    </td>
-                    <td>
-                        <div>
-                            <div class="fw-bold">${equipment.manufacturer}</div>
-                            <small class="text-muted">${equipment.country || '未知'}</small>
-                        </div>
-                    </td>
-                    <td>
-                        <span class="text-success fw-bold">¥${formatNumber(equipment.price)}</span>
-                    </td>
-                    <td>${equipment.purchase_date || '未记录'}</td>
-                    <td>
-                        <div class="d-flex align-items-center">
-                            <i class="fas fa-user-circle text-secondary me-2"></i>
-                            ${equipment.manager}
-                        </div>
-                    </td>
-                    <td>
-                        <div class="action-buttons">
-                            <button class="btn btn-sm btn-outline-primary" onclick="viewEquipment(${equipment.id})" title="查看详情">
-                                <i class="fas fa-eye"></i>
-                            </button>
-                            <button class="btn btn-sm btn-outline-success" onclick="editEquipment(${equipment.id})" title="编辑">
-                                <i class="fas fa-edit"></i>
-                            </button>
-                            <button class="btn btn-sm btn-outline-danger" onclick="deleteEquipment(${equipment.id})" title="删除">
-                                <i class="fas fa-trash"></i>
-                            </button>
-                        </div>
-                    </td>
-                `;
-                tbody.appendChild(row);
-            });
-        }
-
-
-        // 保存设备
-        function saveEquipment() {
-            const form = document.getElementById('addEquipmentForm');
-            const formData = new FormData(form);
-            const equipmentData = {};
-            for (let [key, value] of formData.entries()) {
-                equipmentData[key] = value;
-            }
-            if (!equipmentData.name || !equipmentData.serial_number || !equipmentData.type || !equipmentData.manufacturer || !equipmentData.manager) {
-                showAlert('请填写所有必填字段！', 'danger');
-                return;
-            }
-            showLoading();
-            fetch('/add_equipment/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': getCookie('csrftoken')
-                },
-                body: JSON.stringify(equipmentData)
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    loadEquipmentData();
-                    const modal = bootstrap.Modal.getInstance(document.getElementById('addEquipmentModal'));
-                    modal.hide();
-                    form.reset();
-                    showAlert('设备添加成功！', 'success');
-                } else {
-                    showAlert('添加失败：' + data.error, 'danger');
-                }
-            })
-            .catch(error => showAlert('添加失败：' + error, 'danger'))
-            .finally(() => hideLoading());
-        }
-
-        // 编辑设备
-        function editEquipment(id) {
-            const equipment = equipmentData.find(eq => eq.id === id);
-            if (!equipment) return;
-            currentEditId = id;
-            const form = document.getElementById('editEquipmentForm');
-            Object.keys(equipment).forEach(key => {
-                const input = form.querySelector(`[name="${key}"]`);
-                if (input) input.value = equipment[key] || '';
-            });
-            const modal = new bootstrap.Modal(document.getElementById('editEquipmentModal'));
-            modal.show();
-        }
-
-        // 更新设备
-        function updateEquipment() {
-            const form = document.getElementById('editEquipmentForm');
-            const formData = new FormData(form);
-            const updatedData = {};
-            for (let [key, value] of formData.entries()) {
-                updatedData[key] = value;
-            }
-            if (!updatedData.name || !updatedData.serial_number || !updatedData.type || !updatedData.manufacturer || !updatedData.manager) {
-                showAlert('请填写所有必填字段！', 'danger');
-                return;
-            }
-            showLoading();
-            fetch(`/update_equipment/${currentEditId}/`, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': getCookie('csrftoken')
-                },
-                body: JSON.stringify(updatedData)
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    loadEquipmentData();
-                    const modal = bootstrap.Modal.getInstance(document.getElementById('editEquipmentModal'));
-                    modal.hide();
-                    showAlert('设备更新成功！', 'success');
-                } else {
-                    showAlert('更新失败：' + data.error, 'danger');
-                }
-            })
-            .catch(error => showAlert('更新失败：' + error, 'danger'))
-            .finally(() => hideLoading());
-        }
-
-        // 删除设备
-        function deleteEquipment(id) {
-            if (!confirm('确定要删除这个设备吗？此操作不可恢复。')) return;
-            showLoading();
-            fetch(`/delete_equipment/${id}/`, {
-                method: 'DELETE',
-                headers: {
-                    'X-CSRFToken': getCookie('csrftoken')
-                }
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    loadEquipmentData();
-                    showAlert('设备删除成功！', 'success');
-                } else {
-                    showAlert('删除失败：' + data.error, 'danger');
-                }
-            })
-            .catch(error => showAlert('删除失败：' + error, 'danger'))
-            .finally(() => hideLoading());
-        }
-
-        // 查看设备详情
-        function viewEquipment(id) {
-            const equipment = equipmentData.find(eq => eq.id === id);
-            if (!equipment) return;
-
-            // 创建详情模态框
-            const modalHTML = `
-                <div class="modal fade" id="viewEquipmentModal" tabindex="-1">
-                    <div class="modal-dialog modal-lg">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title">
-                                    <i class="fas fa-info-circle me-2"></i>设备详情
-                                </h5>
-                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                            </div>
-                            <div class="modal-body">
-                                <div class="row">
-                                    <div class="col-md-6 mb-3">
-                                        <label class="form-label text-muted">设备名称</label>
-                                        <div class="fw-bold">${equipment.name}</div>
-                                    </div>
-                                    <div class="col-md-6 mb-3">
-                                        <label class="form-label text-muted">设备编号</label>
-                                        <div class="fw-bold">${equipment.serial_number}</div>
-                                    </div>
-                                    <div class="col-md-6 mb-3">
-                                        <label class="form-label text-muted">设备类型</label>
-                                        <div><span class="badge bg-primary">${equipment.type}</span></div>
-                                    </div>
-                                    <div class="col-md-6 mb-3">
-                                        <label class="form-label text-muted">生产厂家</label>
-                                        <div class="fw-bold">${equipment.manufacturer}</div>
-                                    </div>
-                                    <div class="col-md-6 mb-3">
-                                        <label class="form-label text-muted">生产国家/地区</label>
-                                        <div>${equipment.country || '未记录'}</div>
-                                    </div>
-                                    <div class="col-md-6 mb-3">
-                                        <label class="form-label text-muted">设备单价</label>
-                                        <div class="text-success fw-bold">¥${formatNumber(equipment.price)}</div>
-                                    </div>
-                                    <div class="col-md-6 mb-3">
-                                        <label class="form-label text-muted">购买日期</label>
-                                        <div>${equipment.purchase_date || '未记录'}</div>
-                                    </div>
-                                    <div class="col-md-6 mb-3">
-                                        <label class="form-label text-muted">所属实验室</label>
-                                        <div>${equipment.laboratory || '未分配'}</div>
-                                    </div>
-                                    <div class="col-md-12 mb-3">
-                                        <label class="form-label text-muted">设备用途</label>
-                                        <div>${equipment.purpose || '未记录'}</div>
-                                    </div>
-                                    <div class="col-md-12 mb-3">
-                                        <label class="form-label text-muted">管理负责人</label>
-                                        <div class="d-flex align-items-center">
-                                            <i class="fas fa-user-circle text-secondary me-2"></i>
-                                            <span class="fw-bold">${equipment.manager}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
-                                <button type="button" class="btn btn-primary-modern btn-modern" onclick="editEquipment(${equipment.id})">
-                                    <i class="fas fa-edit me-2"></i>编辑设备
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-
-            // 移除现有的详情模态框
-            const existingModal = document.getElementById('viewEquipmentModal');
-            if (existingModal) {
-                existingModal.remove();
-            }
-
-            // 添加新的模态框到页面
-            document.body.insertAdjacentHTML('beforeend', modalHTML);
-
-            // 显示模态框
-            const modal = new bootstrap.Modal(document.getElementById('viewEquipmentModal'));
-            modal.show();
-        }
-
-           // 导出 Excel
-        function exportExcel() {
-            window.location.href = '/export_excel/';
-        }
-
-// 生成AI分析报告
-function generateAIReport() {
-    if (equipmentData.length === 0) {
-        showAlert('没有设备数据可供分析！', 'warning');
-        return;
-    }
-
-    showLoading();
-
-    // 统计分析数据
-    const analysisData = {
-        totalEquipment: equipmentData.length,
-        equipmentByType: {},
-        equipmentByManufacturer: {},
-        totalValue: 0,
-        averagePrice: 0,
-        equipmentByYear: {},
-        laboratories: new Set(),
-        managers: new Set()
-    };
-
-    // 统计各类数据
-    equipmentData.forEach(equipment => {
-        // 按类型统计
-        analysisData.equipmentByType[equipment.type] = (analysisData.equipmentByType[equipment.type] || 0) + 1;
-
-        // 按厂家统计
-        analysisData.equipmentByManufacturer[equipment.manufacturer] = (analysisData.equipmentByManufacturer[equipment.manufacturer] || 0) + 1;
-
-        // 价值统计
-        const price = parseFloat(equipment.price) || 0;
-        analysisData.totalValue += price;
-
-        // 按年份统计
-        if (equipment.purchase_date) {
-            const year = new Date(equipment.purchase_date).getFullYear();
-            if (!isNaN(year)) {
-                analysisData.equipmentByYear[year] = (analysisData.equipmentByYear[year] || 0) + 1;
-            }
-        }
-
-        // 实验室和管理员统计
-        if (equipment.laboratory) {
-            analysisData.laboratories.add(equipment.laboratory);
-        }
-        if (equipment.manager) {
-            analysisData.managers.add(equipment.manager);
-        }
+      });
+    }, {
+      rootMargin: '-20% 0px -60% 0px',
+      threshold: 0.1
     });
 
-    // 将Set转换为数组长度
-    analysisData.totalLaboratories = analysisData.laboratories.size;
-    analysisData.totalManagers = analysisData.managers.size;
-
-    // 删除Set对象，因为JSON.stringify无法序列化Set
-    delete analysisData.laboratories;
-    delete analysisData.managers;
-
-    analysisData.averagePrice = analysisData.totalValue / analysisData.totalEquipment;
-
-    console.log('发送的分析数据:', analysisData); // 调试信息
-
-    // 发送到后端生成报告
-    fetch('/generate_equipment_report/', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRFToken': getCookie('csrftoken')
-        },
-        body: JSON.stringify(analysisData)
-    })
-    .then(response => {
-        console.log('响应状态:', response.status); // 调试信息
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        return response.json();
-    })
-    .then(data => {
-        hideLoading();
-        console.log('后端返回数据:', data); // 调试信息
-
-        if (data.success) {
-            console.log('准备打开URL:', data.report_url); // 调试信息
-            // 在新窗口中打开报告
-            const newWindow = window.open(data.report_url, '_blank');
-
-            // 检查是否成功打开新窗口
-            if (newWindow) {
-                showAlert('分析报告生成成功！', 'success');
-            } else {
-                // 如果弹窗被阻止，尝试在当前窗口打开
-                showAlert('报告生成成功，正在跳转...', 'success');
-                setTimeout(() => {
-                    window.location.href = data.report_url;
-                }, 1000);
-            }
-        } else {
-            showAlert('生成报告失败：' + (data.error || '未知错误'), 'danger');
-        }
-    })
-    .catch(error => {
-        hideLoading();
-        console.error('请求错误:', error);
-        showAlert('生成报告失败：' + error.message, 'danger');
-    });
-}
-
-// 获取CSRF Token的辅助函数
-function getCookie(name) {
-    let cookieValue = null;
-    if (document.cookie && document.cookie !== '') {
-        const cookies = document.cookie.split(';');
-        for (let i = 0; i < cookies.length; i++) {
-            const cookie = cookies[i].trim();
-            // Does this cookie string begin with the name we want?
-            if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                break;
-            }
-        }
-    }
-    return cookieValue;
-}
-
-        // 显示加载动画
-        function showLoading() {
-            document.querySelector('.loading-spinner').style.display = 'block';
-        }
-
-        // 隐藏加载动画
-        function hideLoading() {
-            document.querySelector('.loading-spinner').style.display = 'none';
-        }
-
-        // 显示提示消息
-        function showAlert(message, type = 'success') {
-            const alertHTML = `
-                <div class="alert alert-${type} alert-dismissible fade show position-fixed"
-                     style="top: 20px; right: 20px; z-index: 9999; min-width: 300px;">
-                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'danger' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
-                    ${message}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            `;
-
-            document.body.insertAdjacentHTML('beforeend', alertHTML);
-
-            // 3秒后自动消失
-            setTimeout(() => {
-                const alerts = document.querySelectorAll('.alert');
-                if (alerts.length > 0) {
-                    alerts[alerts.length - 1].remove();
-                }
-            }, 3000);
-        }
-
-        // 全局变量，确保数据可以被其他函数访问
-        window.equipmentData = equipmentData;
-        </script>
+    sections.forEach(section => observer.observe(section));
+  </script>
+</body>
+</html>
